@@ -200,6 +200,15 @@ impl CMDUHandler {
                     .await;
                 false
             }
+            CMDUType::ApCapabilityReport => {
+                // Select the fragmentation mode from the peer's DPP Onboarding capability.
+                if let Some(ap_capability) = Profile2ApCapability::find(&tlvs) {
+                    TopologyDatabase::get_instance(self.local_al_mac, &self.interface_name)
+                        .handle_ap_auto_config_wcs(source_mac, &ap_capability)
+                        .await;
+                }
+                false
+            }
             CMDUType::HigherLayerQuery => {
                 self.handle_higher_layer_query(message_id, source_mac).await;
                 true
